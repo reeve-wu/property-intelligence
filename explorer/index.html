@@ -119,6 +119,9 @@ th, td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--rule
 th { font: 500 11px var(--f-body); color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
 td.num, th.num { text-align: right; }
 td.addr { white-space: normal; min-width: 180px; }
+td.addr a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--axis); text-underline-offset: 3px; }
+td.addr a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+td.addr a::after { content: "\2197"; font-size: 11px; color: var(--ink-3); margin-left: 4px; }
 td .mono { font-family: var(--f-mono); font-size: 12.5px; }
 .pill { font: 500 11px var(--f-body); padding: 2px 8px; border-radius: 99px; display: inline-flex; gap: 5px; align-items: center; border: 1px solid var(--rule); color: var(--ink-2); }
 .more { margin-top: 10px; font: 500 13px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer; }
@@ -191,6 +194,7 @@ footer p { margin: 0 0 6px; }
     </div>
     <div class="tbl-wrap"><table id="recent"><thead><tr><th>Contract date</th><th>Address</th><th>Type</th><th class="num">Land</th><th class="num">Price</th></tr></thead><tbody></tbody></table></div>
     <button type="button" class="more" id="moreBtn" hidden>Show more</button>
+    <p class="note">The sales records don't include bedrooms or parking. Click an address to search the web for it in a new tab.</p>
   </section>
 
   <section class="panel">
@@ -544,7 +548,14 @@ footer p { margin: 0 0 6px; }
     rows.slice(0, state.shown).forEach(([dt, price, t, addr, area]) => {
       const tr = document.createElement("tr");
       tr.innerHTML = `<td>${fmtDate(dt)}</td><td class="addr"></td><td><span class="pill"><i class="sw ${t}"></i>${t === "h" ? "House" : "Unit"}</span></td><td class="num">${area ? `<span class="mono">${fmtN(area)} m²</span>` : "–"}</td><td class="num"><span class="mono">${fmtFull(price)}</span></td>`;
-      tr.children[1].textContent = titleAddr(addr);
+      const a = document.createElement("a");
+      const pcm = addr.match(/\s(\d{4})$/);
+      const full = titleAddr(addr) + " NSW" + (pcm ? " " + pcm[1] : "");
+      a.href = "https://www.google.com/search?q=" + encodeURIComponent(full + " bedrooms");
+      a.target = "_blank"; a.rel = "noopener";
+      a.title = "Search the web for bedrooms, bathrooms and parking at " + full;
+      a.textContent = titleAddr(addr);
+      tr.children[1].appendChild(a);
       tb.appendChild(tr);
     });
     const btn = $("#moreBtn");
